@@ -80,8 +80,8 @@ Wildcards can be used for any formula argument, but a rule statement must be "sa
 Examples:
 ```C++
 VXY_WILDCARD(X);
-guilty(X); 									// NOT SAFE: X does not appear in body
-guilty(X) <<= ~innocent(X); 				// NOT SAFE: X only appears in negative body terms
+guilty(X); 					// NOT SAFE: X does not appear in body
+guilty(X) <<= ~innocent(X); 			// NOT SAFE: X only appears in negative body terms
 guilty(X) <<= suspect(X) && ~innocent(X);	// SAFE: X appears in at least one positive body term
 ```
 
