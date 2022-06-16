@@ -208,11 +208,11 @@ auto prg = Program::define([](int width, int height) {
 	VXY_FORMULA(reach, 2);
 	// We can always reach the entrance.
 	reach(X,Y) <<= entrance(X,Y);
-	// We can reach a tile if it is blank, and we reach an adjacent tile.
-	reach(X,Y) <<= blank(X,Y) && reach(X-1, Y);
-	reach(X,Y) <<= blank(X,Y) && reach(X+1, Y);
-	reach(X,Y) <<= blank(X,Y) && reach(X, Y-1);
-	reach(X,Y) <<= blank(X,Y) && reach(X, Y+1);
+	// We can reach a tile if it is passable, and we reach an adjacent tile.
+	reach(X,Y) <<= passable(X,Y) && reach(X-1, Y);
+	reach(X,Y) <<= passable(X,Y) && reach(X+1, Y);
+	reach(X,Y) <<= passable(X,Y) && reach(X, Y-1);
+	reach(X,Y) <<= passable(X,Y) && reach(X, Y+1);
 
 	// Ensure that the exit is always reachable.
 	Program::disallow(exit(X,Y) && ~reach(X,Y));
@@ -269,7 +269,7 @@ solver.addProgram(prgInstance);
 
 vector<VarID> blankVars(10*10);
 prgInstance.getResult().blank.bind([&](const ProgramSymbol& X, const ProgramSymbol& Y) {
-	VarID newVar = = solver.makeBoolean();
+	VarID newVar = solver.makeBoolean();
 	blankVars[X.getInt() + Y.getInt()*10] = newVar;
 	return newVar;
 });
@@ -357,7 +357,8 @@ Now, every `tileType(X,Y)` atom will have a value `blank`, `solid`, `exit`, or `
 When binding to a domain formula, you must create a Vertexy variable with a domain size that is large enough to include the domain:
 ```C++
 tileType.bind(solver, [&](const ProgramSymbol& X, const ProgramSymbol& Y) {
-	return solver.makeVariable(TEXT("tileVar"), SolverVariableDomain(0, 3)); // return a variable that can have values 0, 1, 2, or 3.
+	// return a variable that can have values 0, 1, 2, or 3.
+	return solver.makeVariable(TEXT("tileVar"), SolverVariableDomain(0, 3));
 });
 ```
 Here we are creating variables with a domain size of 4, which is enough to hold all values in TileDomain. However, there are no values to indicate the atom does not exist. Recall in the earlier examples without formula domains, we bound atoms to boolean variables. The boolean would be set to to true if the atom exists, and false if it did not. With our domain formula, we have implicity specified that any _possible_ `tileVar` atom **must** exist (since all solver variables in a solution must always have exactly one value).
@@ -368,9 +369,11 @@ In this case we know that every tile should have an associated atom, so that is 
 tileType.bind(
 	solver, 
 	[&](const ProgramSymbol& X, const ProgramSymbol& Y) {
-		return solver.makeVariable(TEXT("tileVar"), SolverVariableDomain(0, 4)); // 5 potential values now, instead of 4.
+		// 5 potential values now, instead of 4.
+		return solver.makeVariable(TEXT("tileVar"), SolverVariableDomain(0, 4));
 	}, 
-	vector{1, 2, 3, 4} // maps the TileDomain values to corresponding value of the bound variables.
+	// map the TileDomain values to corresponding value of the bound variables.
+	vector{1, 2, 3, 4} 
 );
 ```
 
