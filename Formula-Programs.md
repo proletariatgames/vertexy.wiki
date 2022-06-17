@@ -385,7 +385,7 @@ Domain formulas can optionally specify subsets ("masks") of values in both head 
 ```C++
 tileVar(X,Y).is(tileVar.solid) <<= border(X,Y);
 ```
-Note that values from the domain are preceded with the formula domain, e.g. `tileVar.solid`, `tileVar.blank`, etc.
+Note that values from the domain are preceded with the formula name, e.g. `tileVar.solid`, `tileVar.blank`, etc.
 
 You can specify multiple domain values inside of an `is()` clause, using the `|` operator:
 ```C++
