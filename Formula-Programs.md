@@ -99,7 +99,7 @@ Appending `.choice()` to the rule's head means that `guilty(SUSPECT)` _may_ be t
 
 Using `choice()` is actually shorthand notation for the following (equivalent) set of statements:
 ```C++
-guilty(SUSPECT) <<= motive(SUSPECT) && ~alibi(SUSPECT) && not_guilty(SUSPECT);
+guilty(SUSPECT) <<= motive(SUSPECT) && ~alibi(SUSPECT) && ~not_guilty(SUSPECT);
 not_guilty(SUSPECT) <<= ~guilty(SUSPECT);
 ```
 However, this would fail to compile, because the second statement is not *safe*: the `SUSPECT` wildcard does not appear in any positive body term. Vertexy avoids this by transforming choices after all wildcards have been replaced.
@@ -474,10 +474,10 @@ VXY_FORMULA(hasAdjacentWall, 1);
 hasAdjacentWall(vertex) <<= Program::graphEdge(vertex, X) && tileType(X).is(tileType.solid);
 
 // create formulas for determining the adjacent vertex in each direction.
-auto up = Program::graphLink(PlanarGridTopology::moveUp());
-auto down = Program::graphLink(PlanarGridTopology::moveDown());
-auto left = Program::graphLink(PlanarGridTopology::moveLeft());
-auto right = Program::graphLink( PlanarGridTopology::moveRight());
+auto up    = Program::graphLink(PlanarGridTopology::moveUp());
+auto down  = Program::graphLink(PlanarGridTopology::moveDown());
+auto left  = Program::graphLink(PlanarGridTopology::moveLeft());
+auto right = Program::graphLink(PlanarGridTopology::moveRight());
 
 // disallow a 2x2 solid block of walls
 VXY_WILDCARD(RIGHT);
